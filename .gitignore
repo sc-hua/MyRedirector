@@ -6,3 +6,6 @@ DerivedData/
 *.xcworkspace
 *.xcuserstate
 *.xcodeproj
+
+# Local configuration files
+*/config.local.js

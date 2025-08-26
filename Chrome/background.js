@@ -1,6 +1,4 @@
 // Simple context menu for LinkJump tool
-
-// Import config for LinkJump base URL
 importScripts('utils.js');
 
 // Create LinkJump context menu item
@@ -14,7 +12,7 @@ chrome.contextMenus.create({
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === 'linkjump-analyze' && info.linkUrl) {
     // Open LinkJump with the link as query parameter
-    const linkjumpUrl = `${LINKJUMP_CONFIG.baseUrl}?q=${encodeURIComponent(info.linkUrl)}`;
+    const linkjumpUrl = `${EXTENSION_BASE_URL}?q=${encodeURIComponent(info.linkUrl)}`;
     chrome.tabs.create({ 
       url: linkjumpUrl,
       active: true // Switch to the new tab immediately

@@ -1,8 +1,14 @@
-// Configuration for LinkJump tool - can be customized
-const LINKJUMP_CONFIG = {
-  // baseUrl: 'https://sc-hua.github.io/LinkJump/index.html'
-  baseUrl: 'file:///media/sichenghua/disk/tools/MyRedirector/docs/index.html'
-};
+// Try to load local configuration if it exists
+try {
+  importScripts('config.local.js');
+} catch (e) {}
+
+// Default cloud URL
+const DEFAULT_EXTENSION_BASE_URL = 'https://sc-hua.github.io/LinkJump/index.html';
+
+// Auto-detect configuration: use local if defined, otherwise use cloud
+const EXTENSION_BASE_URL = typeof LOCAL_EXTENSION_BASE_URL !== 'undefined' 
+  ? LOCAL_EXTENSION_BASE_URL : DEFAULT_EXTENSION_BASE_URL;
 
 const redirectors_map = {
   github: [
