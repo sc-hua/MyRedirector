@@ -28,4 +28,18 @@ let linkJump;
 // Initialize application when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
     linkJump = new LinkJumpApp();
+    
+    // Check for query parameter 'q' and auto-fill search box
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.get('q');
+    if (query) {
+        const urlInput = document.getElementById('urlInput');
+        if (urlInput) {
+            urlInput.value = query.trim();
+            // Trigger search after a short delay to ensure UI is ready
+            setTimeout(() => {
+                linkJump.uiController.handleSearch(true);
+            }, 100);
+        }
+    }
 });

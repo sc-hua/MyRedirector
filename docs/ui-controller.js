@@ -330,9 +330,21 @@ class UIController {
         button.className = 'link-btn';
         button.textContent = name;
         button.href = url;
-        button.target = '_blank';
-        button.rel = 'noopener noreferrer';
         button.title = title || `Open ${name}`;
+        
+        // Handle click events - default current tab, Cmd/Ctrl+click for new tab
+        button.addEventListener('click', (e) => {
+            e.preventDefault(); // Prevent default link behavior
+            
+            if (e.metaKey || e.ctrlKey) {
+                // Open in new tab when Cmd (Mac) or Ctrl (Windows/Linux) is pressed
+                window.open(url, '_blank', 'noopener,noreferrer');
+            } else {
+                // Open in current tab
+                window.location.href = url;
+            }
+        });
+        
         return button;
     }
 

@@ -1,3 +1,9 @@
+// Configuration for LinkJump tool - can be customized
+const LINKJUMP_CONFIG = {
+  // baseUrl: 'https://sc-hua.github.io/LinkJump/index.html'
+  baseUrl: 'file:///media/sichenghua/disk/tools/MyRedirector/docs/index.html'
+};
+
 const redirectors_map = {
   github: [
     {
