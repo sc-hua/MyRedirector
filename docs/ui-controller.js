@@ -246,12 +246,32 @@ class UIController {
             this.showStatus(analysis.identifier ? 
                 `Found ${analysis.type}: ${analysis.identifier}` : 
                 'Found mirror sites');
+            
+            // 检查是否只有一个链接按钮，如果是则自动跳转
+            this.checkAndAutoJump();
         } else {
             this.showStatus(analysis.type ? 
                 'No alternative links available for this URL' : 
                 'This URL type is not yet supported');
             this.showEmptyState();
         }
+    }
+
+    // Check if there's only one link button and auto-jump if so
+    // 检查是否只有一个链接按钮，如果是则自动跳转
+    checkAndAutoJump() {
+        // 延迟执行以确保DOM已完全更新
+        setTimeout(() => {
+            const linkButtons = this.elements.results.querySelectorAll('.link-btn');
+            if (linkButtons.length === 1) {
+                const singleButton = linkButtons[0];
+                const url = singleButton.href;
+                
+                // 显示自动跳转提示
+                this.showStatus(`Auto-jumping to ${singleButton.textContent}...`, 'success');
+                window.location.href = url;
+            }
+        }, 80);
     }
 
     // Get display title for redirector group
