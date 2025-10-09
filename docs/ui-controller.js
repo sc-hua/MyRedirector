@@ -737,9 +737,7 @@ class UIController {
             return;
         }
 
-        // Open URL in new tab
-        window.open(normalizedUrl, '_blank', 'noopener,noreferrer');
-        this.showStatus('Opened in new tab', 'success');
+        window.location.href = normalizedUrl;
     }
 
     // Handle theme toggle
