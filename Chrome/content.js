@@ -1,5 +1,41 @@
 var url = window.location.href;
 
+// ===================== Slow load auto-redirect (GitHub) =====================
+// 需求: 当 github.com 加载极慢或失败时，自动跳转镜像；避免“白等到页面坏掉才跳”
+// 策略: 在 document_start 设置一个定时器，如果一定时间内未完成 DOMContentLoaded 且仍在 github.com 域下，则替换为镜像。
+// 避免循环: 仅在原始域 github.com 执行；若 URL 含 no_redirect=1 则跳过；跳转后追加 ?from=auto 或保留原查询。
+(() => {
+    try {
+        if (!url.startsWith('https://github.com/')) return; // 仅对 github.com
+        if (url.includes('no_redirect=1')) return; // 用户强制禁用
+        if (sessionStorage.getItem('github_auto_redirected') === '1') return; // 本标签已跳转过
+
+        const START_TIME = Date.now();
+        const TIMEOUT_MS = 4500; // 可根据网络情况微调
+        const MIRRORS = ['https://kkgithub.com', 'https://bgithub.xyz'];
+
+        let cancelled = false;
+
+        function markLoaded() { cancelled = true; }
+        document.addEventListener('DOMContentLoaded', markLoaded, { once: true });
+        window.addEventListener('load', markLoaded, { once: true });
+
+        setTimeout(() => {
+            if (cancelled) return; // 已正常加载
+            // 仍未加载完成 -> 尝试跳转第一个可用镜像
+            for (const mirror of MIRRORS) {
+                try {
+                    const target = url.replace('https://github.com', mirror) + (url.includes('?') ? '&' : '?') + 'from=auto';
+                    sessionStorage.setItem('github_auto_redirected', '1');
+                    location.replace(target);
+                    return;
+                } catch (_) { /* ignore and try next */ }
+            }
+        }, TIMEOUT_MS);
+    } catch (_) { /* silent fail */ }
+})();
+// ============================================================================
+
 // modify arxiv abs page, for an exact paper
 // e.g. "https://arxiv.org/abs/1706.03762"
 if (url.startsWith('https://arxiv.org/abs/')) {
