@@ -168,10 +168,25 @@ class UIController {
         const inputUrl = this.elements.urlInput ? this.elements.urlInput.value.trim() : '';
         const hasContent = inputUrl.length > 0;
         const hasValidUrl = hasContent && this.isValidUrl(normalizeUrl(inputUrl));
+        // 新增: 允许输入任意文本中只要包含 arXiv ID 也可解析
+        // 直接利用现有 extractPaperId (全局 util) 捕获 ID；该函数对纯 ID 亦可匹配
+        let detectedArxivId = null;
+        if (hasContent && !hasValidUrl) {
+            try {
+                if (typeof extractPaperId === 'function') {
+                    detectedArxivId = extractPaperId(inputUrl); // 可能为 null
+                } else {
+                    // 兜底正则（不依赖 util.js）
+                    const m = inputUrl.match(/[0-9]{4}\.[0-9]{4,5}(v\d+)?/);
+                    detectedArxivId = m ? m[0] : null;
+                }
+            } catch (_) { /* 忽略解析异常 */ }
+        }
         
         // Safe button display updates
         if (this.elements.clearBtn) this.elements.clearBtn.style.display = hasContent ? 'block' : 'none';
-        if (this.elements.jumpBtn) this.elements.jumpBtn.style.display = hasValidUrl ? 'block' : 'none';
+        // 如果识别出 arXiv ID 也展示跳转按钮（跳到 canonical arXiv URL）
+        if (this.elements.jumpBtn) this.elements.jumpBtn.style.display = (hasValidUrl || detectedArxivId) ? 'block' : 'none';
 
         if (inputUrl) {
             // Add search-active class for layout transition
@@ -209,10 +224,21 @@ class UIController {
 
         if (hasValidUrl) {
             this.processUrl(inputUrl);
-        } else {
-            this.showStatus('Please enter a valid URL', 'error');
             return;
         }
+
+        // 走到这里说明不是有效 URL，若检测到 arXiv ID，则构造 canonical URL 继续走原逻辑
+        if (detectedArxivId) {
+            const canonical = `https://arxiv.org/abs/${detectedArxivId}`;
+            // 直接调用原处理逻辑，使下游规则引擎复用
+            this.processUrl(canonical);
+            // 额外提示（processUrl 之后会覆盖状态，这里仅在其未写入前短暂设置；无副作用即可忽略）
+            // this.showStatus(`识别到 arXiv ID: ${detectedArxivId}`, 'success');
+            return;
+        }
+
+        // 既不是合法 URL 也未检测到 arXiv ID
+        this.showStatus('Please enter a valid URL or arXiv ID', 'error');
     }
 
     // Validate URL format
